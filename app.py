@@ -20,7 +20,7 @@ def load_model():
 
 
 st.set_page_config(page_title="AI 이미지 객체 탐지", layout="wide")
-st.title("AI 이미지 객체 탐지")  # 실습: 나만의 제목으로 수정하세요.
+st.title("AI 이미지 객체 탐지 26121043학번 김유한")  # 실습: 나만의 제목으로 수정하세요.
 st.write("JPG 또는 PNG 이미지를 올린 뒤 탐지 시작을 누르세요.")
 st.caption("YOLO11 nano · CPU 추론 · 모델을 재학습하지 않습니다.")
 
