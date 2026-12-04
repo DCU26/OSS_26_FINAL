@@ -1,6 +1,7 @@
 """완성 예제: 로컬 PC의 CPU에서 이미지 객체 탐지."""
 from pathlib import Path
 from threading import Lock
+from io import BytesIO
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 from ultralytics import YOLO
@@ -61,6 +62,16 @@ if st.button("탐지 시작", type="primary"):
         # Ultralytics의 plot() 결과는 BGR, Streamlit 기본 표시는 RGB입니다.
         annotated_rgb = result.plot()[:, :, ::-1]
         right.image(annotated_rgb, caption="탐지 결과", width="stretch")
+        buffer = BytesIO()
+        Image.fromarray(annotated_rgb).save(buffer, format="PNG")
+        right.download_button(
+            label="탐지 결과 이미지 다운로드",
+            data=buffer.getvalue(),
+            file_name="detection_result.png",
+            mime="image/png",
+            on_click="ignore",
+        )
+
         count = len(result.boxes)
         if count == 0:
             st.warning("현재 임계값에서 찾은 객체가 없습니다. 다른 이미지도 비교하세요.")
