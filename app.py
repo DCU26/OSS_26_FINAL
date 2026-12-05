@@ -1,9 +1,3 @@
-
-"""
-YOLO 최종 통합 프로젝트
-기존 이미지 객체 탐지 + 객체 개수 자동 집계 + 이미지 4분할 탐지
-"""
-
 from pathlib import Path
 from io import BytesIO
 from time import perf_counter
@@ -316,6 +310,7 @@ def main():
         "이미지를 업로드하면 AI가 객체를 탐지하고 "
         "종류별 개수를 자동으로 집계합니다."
     )
+
 
     st.caption(
         "YOLO11 nano · CPU 추론 · 이미지 4분할 탐지 · "
