@@ -39,7 +39,7 @@ def load_model():
 # 3. 객체 탐지 함수
 # ==========================================
 
-def detect(model, model_lock, image, offset_x=0, offset_y=0):
+def detect(model, model_lock, image, offset_x=0, offset_y=0, conf_threshold=CONFIDENCE):
     """
     이미지에서 객체를 탐지합니다.
     offset_x, offset_y는 분할 이미지의 좌표를
@@ -49,7 +49,7 @@ def detect(model, model_lock, image, offset_x=0, offset_y=0):
     with model_lock:
         result = model.predict(
             image,
-            conf=CONFIDENCE,
+            conf=conf_threshold,
             imgsz=INPUT_SIZE,
             device="cpu",
             verbose=False
@@ -156,7 +156,7 @@ def remove_duplicates(boxes):
 # 6. 이미지 4분할 탐지
 # ==========================================
 
-def detect_in_tiles(model, model_lock, image, basic_boxes):
+def detect_in_tiles(model, model_lock, image, basic_boxes, conf_threshold=CONFIDENCE):
 
     width, height = image.size
 
@@ -191,7 +191,8 @@ def detect_in_tiles(model, model_lock, image, basic_boxes):
                 model_lock,
                 tile,
                 offset_x=left,
-                offset_y=top
+                offset_y=top,
+                conf_threshold=conf_threshold
             )
 
             candidates.extend(tile_boxes)
@@ -376,6 +377,19 @@ def main():
         return
 
     # ======================================
+    # 11-2. Confidence 기준값 조절 (추가)
+    # ======================================
+    st.subheader("🎛️ 탐지 기준값 설정")
+
+    confidence = st.slider(
+        "Confidence 기준값 설정 (높을수록 확실한 객체만 탐지)",
+        min_value=0.10,
+        max_value=0.90,
+        value=CONFIDENCE,
+        step=0.05,
+    )
+
+    # ======================================
     # 12. 이미지 불러오기 및 전처리
     # ======================================
 
@@ -466,7 +480,8 @@ def main():
             basic_boxes = detect(
                 model,
                 model_lock,
-                image
+                image,
+                conf_threshold=confidence
             )
 
             basic_time = (
@@ -480,7 +495,8 @@ def main():
                 model,
                 model_lock,
                 image,
-                basic_boxes
+                basic_boxes,
+                conf_threshold=confidence
             )
 
             improved_time = (
