@@ -529,12 +529,23 @@ def main():
             )
 
         with improved_col:
-
+            result_image = draw_boxes(image, improved_boxes)
             st.image(
-                draw_boxes(image, improved_boxes),
+                result_image,
                 caption="③ 4분할 개선 탐지",
                 use_container_width=True
             )
+
+            buffer = BytesIO()
+            result_image.save(buffer, format="PNG")
+            st.download_button(
+                label="탐지 결과 이미지 다운로드",
+                data=buffer.getvalue(),
+                file_name="detection_result.png",
+                mime="image/png",
+                on_click="ignore",
+            )
+
 
             st.write(
                 f"탐지 객체: **{len(improved_boxes)}개**"
