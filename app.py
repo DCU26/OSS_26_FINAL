@@ -536,17 +536,6 @@ def main():
                 use_container_width=True
             )
 
-            buffer = BytesIO()
-            result_image.save(buffer, format="PNG")
-            st.download_button(
-                label="탐지 결과 이미지 다운로드",
-                data=buffer.getvalue(),
-                file_name="detection_result.png",
-                mime="image/png",
-                on_click="ignore",
-            )
-
-
             st.write(
                 f"탐지 객체: **{len(improved_boxes)}개**"
             )
@@ -633,27 +622,31 @@ def main():
         )
 
     except Exception as exc:
-
-        st.error(
-            "모델 실행 중 오류가 발생했습니다."
-        )
-
-        st.code(
-            f"{type(exc).__name__}: {exc}"
-        )
-
+        st.error("모델 실행 중 오류가 발생했습니다.")
+        st.code(f"{type(exc).__name__}: {exc}")
+        result_image = None
+    
     st.divider()
-
     st.caption(
         "YOLO AI 객체 탐지 시스템 | "
         "객체 자동 집계 및 이미지 4분할 탐지 프로젝트"
     )
+    return result_image
 
 
-# ==========================================
 # 19. 프로그램 실행
-# ==========================================
-
 if __name__ == "__main__":
+    result_image = main()
 
-    main()
+    buffer = BytesIO()
+    if result_image is not None:
+        result_image.save(buffer, format="PNG")
+
+    st.download_button(
+        label="탐지 결과 이미지 다운로드",
+        data=buffer.getvalue(),
+        file_name="detection_result.png",
+        mime="image/png",
+        disabled=(result_image is None),
+        on_click="ignore",
+    )
